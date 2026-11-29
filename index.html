@@ -267,7 +267,7 @@
     <footer class="note">
       PAPER TRADING — FAKE MONEY. Read-only live view of the three research desks' simulated Polymarket bets; no wallet is connected and nothing on this page can open, close, or change a trade.
       The page refreshes about every 30 seconds without reloading; public snapshots are about one to two minutes behind the books.
-      Each desk checks markets once a day (Crypto 10:15 AM, Sports 11:15 AM, Politics 12:15 PM ET), max 10% per bet, max 40% at risk, max 5 open bets. Open marks use Polymarket's public outcome prices.
+      Each desk checks markets once a day (Crypto 10:15 AM, Sports 11:15 AM, Politics 12:15 PM ET), max 10% per bet, max 40% at risk, max 5 open bets. Open desk positions are marked to the live Polymarket US bid, minus estimated entry and exit fees.
       Weekly goal: +5% per week, compounding on each book's balance at the start of the week (week 1: $100 → $105 by Fri Nov 20, 11:59 PM ET). All times ET.
     </footer>
   </div>
@@ -308,7 +308,7 @@
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
     function safeHref(url) {
-      try { const u = new URL(url); if (u.protocol === "https:" && (u.hostname === "polymarket.com" || u.hostname === "www.polymarket.com")) return u.toString(); } catch (e) {}
+      try { const u = new URL(url); if (u.protocol === "https:" && (u.hostname === "polymarket.com" || u.hostname === "www.polymarket.com" || u.hostname === "polymarket.us" || u.hostname === "www.polymarket.us")) return u.toString(); } catch (e) {}
       return "";
     }
     function mkLink(text, url) {
@@ -369,6 +369,8 @@
           <div class="blurb">${esc(b.blurb)}</div>
           <div class="meta">
             <div><span class="lbl">Cash</span><span class="val">${usd(b.cash)}</span></div>
+            <div><span class="lbl">Marked equity</span><span class="val">${usd(b.equity)}</span></div>
+            <div><span class="lbl">Unrealized</span><span class="val ${tone(b.unrealized)}">${b.unrealized == null ? "—" : sgn(b.unrealized) + (b.unrealized_pct != null ? " (" + pct(b.unrealized_pct) + ")" : "")}</span></div>
             <div><span class="lbl">Record</span><span class="val">${b.wins}W – ${b.losses}L</span></div>
             <div><span class="lbl">Win rate</span><span class="val">${wr(b)}</span></div>
             <div><span class="lbl">Open</span><span class="val">${b.open}</span></div>
@@ -427,8 +429,8 @@
           <td>${esc(p.side)}</td>
           <td class="num">${cents(p.entry)}</td>
           <td class="num">${usd(p.stake)}</td>
-          <td class="num" title="mark via ${esc(p.mark_src)}">${cents(p.mark)}</td>
-          <td class="num ${tone(p.unrealized)}">${sgn(p.unrealized)}</td>
+          <td class="num" title="${esc((p.mark_src || "") + (p.entry_fee != null ? " · entry fee " + usd(p.entry_fee) : "") + (p.exit_fee != null ? " · exit fee " + usd(p.exit_fee) : ""))}">${cents(p.mark)}</td>
+          <td class="num ${tone(p.unrealized)}">${sgn(p.unrealized)}${p.unrealized_pct != null ? ` <span class="muted">(${pct(p.unrealized_pct)})</span>` : ""}</td>
           <td>${esc(p.opened_label)}</td>
           <td>${esc(p.ends_label)}</td>
         </tr>`).join("") : `<tr><td colspan="9" class="empty">No open paper bets yet.</td></tr>`;
